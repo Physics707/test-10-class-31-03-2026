@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест по физике — Магнитное поле</title>
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --neon: #00f5ff;
+    --neon2: #bf00ff;
+    --neon-glow: 0 0 8px #00f5ff, 0 0 20px #00f5ff, 0 0 40px #00f5ff44;
+    --neon2-glow: 0 0 8px #bf00ff, 0 0 20px #bf00ff, 0 0 40px #bf00ff44;
+    --text: #e0e0e0;
+    --text-dim: #888;
+    --border: #2a2a4a;
+    --danger: #ff4444;
+    --success: #00ff88;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .screen { display: none; width: 100%; max-width: 700px; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 36px 32px; }
+  h1 { font-size: 1.6rem; color: var(--neon); text-shadow: var(--neon-glow); margin-bottom: 8px; text-align: center; }
+  h2 { font-size: 1.2rem; color: var(--neon); margin-bottom: 20px; text-align: center; }
+  p { line-height: 1.7; color: var(--text-dim); margin-bottom: 12px; }
+  label { display: block; margin-bottom: 6px; font-size: .9rem; color: var(--text-dim); }
+  input[type="text"], input[type="number"], select {
+    width: 100%; background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); padding: 12px 14px; font-size: 1rem;
+    outline: none; transition: border-color .2s, box-shadow .2s;
+    caret-color: var(--neon); margin-bottom: 16px;
+    -webkit-appearance: none; appearance: none;
+  }
+  input[type="text"]:focus, input[type="number"]:focus, select:focus {
+    border-color: var(--neon); box-shadow: 0 0 0 2px #00f5ff33;
+  }
+  select option { background: var(--surface2); }
+  .btn {
+    display: inline-block; padding: 13px 32px; border-radius: 10px;
+    border: 2px solid var(--neon); background: transparent; color: var(--neon);
+    font-size: 1rem; font-weight: 600; cursor: pointer;
+    transition: box-shadow .2s, background .2s; width: 100%; margin-top: 8px; letter-spacing: .04em;
+  }
+  .btn:hover:not(:disabled) { box-shadow: var(--neon-glow); background: #00f5ff11; }
+  .btn:disabled { border-color: var(--border); color: var(--text-dim); cursor: not-allowed; box-shadow: none; background: transparent; }
+  .btn.lit { box-shadow: var(--neon-glow); background: #00f5ff11; }
+  .disclaimer-box {
+    border: 1px solid var(--neon2); border-radius: 12px; padding: 20px;
+    margin-bottom: 24px; background: #bf00ff0a;
+  }
+  .disclaimer-box p { color: var(--text); }
+  .disclaimer-box .warn { color: var(--danger); font-weight: 600; }
+  .progress-bar-wrap { background: var(--surface2); border-radius: 99px; height: 6px; margin-bottom: 24px; overflow: hidden; }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--neon), var(--neon2)); border-radius: 99px; transition: width .4s ease; box-shadow: 0 0 8px var(--neon); }
+  .timer-wrap { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .timer { font-size: 1.4rem; font-weight: 700; color: var(--neon); text-shadow: var(--neon-glow); font-variant-numeric: tabular-nums; min-width: 60px; }
+  .timer.warn { color: var(--danger); text-shadow: 0 0 8px var(--danger), 0 0 20px var(--danger); }
+  .q-counter { color: var(--text-dim); font-size: .9rem; }
+  .question-text { font-size: 1.1rem; line-height: 1.6; margin-bottom: 24px; color: var(--text); }
+  .q-type-badge { display: inline-block; font-size: .75rem; padding: 3px 10px; border-radius: 99px; margin-bottom: 12px; border: 1px solid var(--neon2); color: var(--neon2); text-shadow: var(--neon2-glow); }
+  .options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px; }
+  .option {
+    background: var(--surface2); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 13px 16px; cursor: pointer; transition: border-color .2s, box-shadow .2s, background .2s;
+    user-select: none; font-size: .97rem; line-height: 1.5;
+  }
+  .option:hover { border-color: #00f5ff55; background: #00f5ff08; }
+  .option.selected { border-color: var(--neon); box-shadow: var(--neon-glow); background: #00f5ff11; color: var(--neon); }
+  .calc-input-wrap { margin-bottom: 24px; }
+  .calc-input-wrap input { font-size: 1.2rem; text-align: center; letter-spacing: .05em; }
+  .calc-hint { font-size: .82rem; color: var(--text-dim); text-align: center; margin-top: -10px; margin-bottom: 0; }
+  #anticheat-overlay {
+    display: none; position: fixed; inset: 0; background: #000000ee; z-index: 9999;
+    align-items: center; justify-content: center; flex-direction: column; text-align: center; padding: 40px;
+  }
+  #anticheat-overlay.show { display: flex; }
+  #anticheat-overlay h2 { color: var(--danger); font-size: 1.8rem; text-shadow: 0 0 20px var(--danger); margin-bottom: 16px; }
+  #anticheat-overlay p { color: var(--text); font-size: 1rem; max-width: 400px; }
+  .result-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: .97rem; }
+  .result-row:last-child { border-bottom: none; }
+  .result-row .val { color: var(--neon); font-weight: 600; }
+  .score-big { text-align: center; font-size: 3rem; font-weight: 800; color: var(--neon); text-shadow: var(--neon-glow); margin: 20px 0 8px; }
+  .score-label { text-align: center; color: var(--text-dim); margin-bottom: 24px; }
+  .sending-msg { text-align: center; color: var(--text-dim); font-size: .9rem; margin-top: 12px; }
+  .sending-msg.ok { color: var(--success); }
+  .sending-msg.err { color: var(--danger); }
+  @media (max-width: 500px) {
+    .card { padding: 24px 16px; }
+    h1 { font-size: 1.3rem; }
+    .score-big { font-size: 2.2rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="anticheat-overlay">
+  <h2>⚠ Тест завершён</h2>
+  <p>Вы покинули вкладку или свернули окно. Попытка зафиксирована и отправлена.</p>
+</div>
+
+<!-- Регистрация -->
+<div class="screen active" id="screen-reg">
+  <div class="card">
+    <h1>Тест по физике</h1>
+    <h2>Магнитное поле</h2>
+    <div class="disclaimer-box">
+      <p><strong>Дисклеймер</strong></p>
+      <p>Тест содержит 10 вопросов: 6 теоретических и 4 расчётных. На каждый вопрос отводится <strong>90 секунд</strong>.</p>
+      <p class="warn">⚠ Античит активен: при сворачивании окна или переходе на другую вкладку тест немедленно завершится, а попытка будет зафиксирована.</p>
+      <p>Подсказки и формулы не предоставляются. Вернуться к предыдущему вопросу нельзя.</p>
+    </div>
+    <label for="inp-name">Фамилия и Имя</label>
+    <input type="text" id="inp-name" placeholder=" " autocomplete="off" spellcheck="false">
+    <label for="inp-class">Класс</label>
+    <select id="inp-class">
+      <option value="">— выберите класс —</option>
+      <option value="10Б">10Б</option>
+      <option value="10Г">10Г</option>
+      <option value="10Д">10Д</option>
+    </select>
+    <label for="inp-variant">Вариант</label>
+    <select id="inp-variant">
+      <option value="">— выберите вариант —</option>
+      <option value="1">Вариант 1</option>
+      <option value="2">Вариант 2</option>
+    </select>
+    <button class="btn" id="btn-start" disabled onclick="startTest()">Начать тест</button>
+  </div>
+</div>
+
+<!-- Вопрос -->
+<div class="screen" id="screen-question">
+  <div class="card">
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="timer-wrap">
+      <span class="q-counter" id="q-counter">Вопрос 1 из 10</span>
+      <span class="timer" id="timer">1:30</span>
+    </div>
+    <div class="q-type-badge" id="q-type-badge">Теория</div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options-wrap"></div>
+    <div class="calc-input-wrap" id="calc-wrap" style="display:none">
+      <input type="number" id="calc-input" placeholder="Введите целое число" autocomplete="off" inputmode="numeric">
+      <p class="calc-hint">Введите ответ в виде целого числа</p>
+    </div>
+    <button class="btn" id="btn-next" disabled onclick="nextQuestion()">Далее →</button>
+  </div>
+</div>
+
+<!-- Результаты -->
+<div class="screen" id="screen-result">
+  <div class="card">
+    <h1>Результаты теста</h1>
+    <div class="score-big" id="res-score"></div>
+    <div class="score-label" id="res-score-label"></div>
+    <div id="res-rows"></div>
+    <div class="sending-msg" id="sending-msg">Отправка результатов...</div>
+  </div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbySCPFaPZLJjP7iKgM1WWvDVxipqORIDrjuhtIKiXmpPqw-3N692d9vog3BJEb7T7cn/exec'; // ← замените на свой
+const QUESTION_TIME = 90;
+
+// ── ВОПРОСЫ ───────────────────────────────────────────────────────────────────
+const theoryQuestions = [
+  {
+    text: 'Каким образом можно создать магнитное поле?',
+    options: [
+      'Только с помощью постоянных магнитов',
+      'С помощью проводника с электрическим током',
+      'С помощью неподвижных электрических зарядов',
+      'Только в вакууме'
+    ],
+    correct: 1
+  },
+  {
+    text: 'Как взаимодействуют два параллельных проводника с токами, текущими в одном направлении?',
+    options: [
+      'Отталкиваются',
+      'Не взаимодействуют',
+      'Притягиваются',
+      'Вращаются относительно друг друга'
+    ],
+    correct: 2
+  },
+  {
+    text: 'Как изображают магнитное поле?',
+    options: [
+      'С помощью силовых линий (линий магнитной индукции)',
+      'С помощью эквипотенциальных поверхностей',
+      'С помощью векторов напряжённости',
+      'С помощью изолиний давления'
+    ],
+    correct: 0
+  },
+  {
+    text: 'Что определяют по правилу буравчика?',
+    options: [
+      'Направление силы Лоренца',
+      'Направление линий магнитной индукции вокруг проводника с током',
+      'Величину магнитной индукции',
+      'Направление электрического тока в контуре'
+    ],
+    correct: 1
+  },
+  {
+    text: 'Как магнитная индукция поля бесконечно длинного прямого проводника с током зависит от силы тока I?',
+    options: [
+      'B не зависит от I',
+      'B пропорционально I²',
+      'B пропорционально I',
+      'B обратно пропорционально I'
+    ],
+    correct: 2
+  },
+  {
+    text: 'В чём заключается гипотеза Ампера о природе магнетизма?',
+    options: [
+      'Магнитные свойства тел обусловлены круговыми молекулярными токами внутри вещества',
+      'Магнитное поле создаётся только постоянными магнитами',
+      'Магнитные свойства определяются зарядом ядра атома',
+      'Магнитное поле возникает только в сверхпроводниках'
+    ],
+    correct: 0
+  }
+];
+
+const calcV1 = [
+  {
+    text: 'По бесконечно длинному прямому проводнику течёт ток I = 2 А. Магнитная проницаемость среды μ = 1. Чему равна магнитная индукция (в мкТл) на расстоянии a = 0,2 м от проводника? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 2
+  },
+  {
+    text: 'Круговой виток радиусом R = 0,1 м несёт ток I = 5 А. Чему равна магнитная индукция (в мкТл) в центре витка? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 31
+  },
+  {
+    text: 'Соленоид длиной l = 0,5 м содержит N = 1000 витков, ток I = 2 А. Чему равна магнитная индукция (в мТл) внутри соленоида? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 5
+  },
+  {
+    text: 'Тороид имеет n = 2000 витков/м, ток I = 3 А. Чему равна магнитная индукция (в мТл) внутри тороида? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 8
+  }
+];
+
+const calcV2 = [
+  {
+    text: 'По бесконечно длинному прямому проводнику течёт ток I = 4 А. Магнитная проницаемость среды μ = 1. Чему равна магнитная индукция (в мкТл) на расстоянии a = 0,4 м от проводника? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 2
+  },
+  {
+    text: 'Круговой виток радиусом R = 0,2 м несёт ток I = 10 А. Чему равна магнитная индукция (в мкТл) в центре витка? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 31
+  },
+  {
+    text: 'Соленоид длиной l = 0,25 м содержит N = 500 витков, ток I = 4 А. Чему равна магнитная индукция (в мТл) внутри соленоида? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 10
+  },
+  {
+    text: 'Тороид имеет n = 1000 витков/м, ток I = 5 А. Чему равна магнитная индукция (в мТл) внутри тороида? (μ₀ = 4π·10⁻⁷ Гн/м, ответ округлить до целого)',
+    correct: 6
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let state = {
+  name: '', klass: '', variant: '',
+  questions: [], current: 0, answers: [], score: 0,
+  timerInterval: null, timeLeft: QUESTION_TIME,
+  anticheatFired: false, attempt: 'обычная', finished: false,
+  _selectedOption: undefined
+};
+
+// ── РЕГИСТРАЦИЯ ───────────────────────────────────────────────────────────────
+function checkRegForm() {
+  const n = document.getElementById('inp-name').value.trim();
+  const k = document.getElementById('inp-class').value;
+  const v = document.getElementById('inp-variant').value;
+  const btn = document.getElementById('btn-start');
+  const ok = n.length >= 2 && k && v;
+  btn.disabled = !ok;
+  btn.classList.toggle('lit', ok);
+}
+
+document.getElementById('inp-name').addEventListener('input', checkRegForm);
+document.getElementById('inp-class').addEventListener('change', checkRegForm);
+document.getElementById('inp-variant').addEventListener('change', checkRegForm);
+
+function startTest() {
+  state.name    = document.getElementById('inp-name').value.trim();
+  state.klass   = document.getElementById('inp-class').value;
+  state.variant = document.getElementById('inp-variant').value;
+
+  const calcQ = state.variant === '1' ? calcV1 : calcV2;
+  state.questions = [
+    ...theoryQuestions.map(q => ({ ...q, type: 'theory' })),
+    ...calcQ.map(q => ({ ...q, type: 'calc' }))
+  ];
+  state.current = 0;
+  state.answers = [];
+  state.score = 0;
+  state.anticheatFired = false;
+  state.attempt = 'обычная';
+  state.finished = false;
+  state._selectedOption = undefined;
+
+  showScreen('screen-question');
+  renderQuestion();
+  setupAnticheat();
+}
+
+// ── АНТИЧИТ ───────────────────────────────────────────────────────────────────
+function setupAnticheat() {
+  document.addEventListener('visibilitychange', onVisibilityChange);
+  window.addEventListener('blur', onWindowBlur);
+}
+function teardownAnticheat() {
+  document.removeEventListener('visibilitychange', onVisibilityChange);
+  window.removeEventListener('blur', onWindowBlur);
+}
+function onVisibilityChange() { if (document.hidden && !state.finished) triggerAnticheat(); }
+function onWindowBlur()       { if (!state.finished) triggerAnticheat(); }
+
+function triggerAnticheat() {
+  if (state.anticheatFired || state.finished) return;
+  state.anticheatFired = true;
+  state.attempt = 'античит';
+  clearInterval(state.timerInterval);
+  document.getElementById('anticheat-overlay').classList.add('show');
+  finishTest();
+}
+
+// ── РЕНДЕР ВОПРОСА ────────────────────────────────────────────────────────────
+function renderQuestion() {
+  const q     = state.questions[state.current];
+  const total = state.questions.length;
+
+  document.getElementById('q-counter').textContent    = `Вопрос ${state.current + 1} из ${total}`;
+  document.getElementById('progress-bar').style.width = `${(state.current / total) * 100}%`;
+  document.getElementById('q-type-badge').textContent = q.type === 'theory' ? 'Теория' : 'Расчётная задача';
+  document.getElementById('question-text').textContent = q.text;
+
+  const optWrap   = document.getElementById('options-wrap');
+  const calcWrap  = document.getElementById('calc-wrap');
+  const calcInput = document.getElementById('calc-input');
+  const btnNext   = document.getElementById('btn-next');
+
+  btnNext.disabled = true;
+  btnNext.classList.remove('lit');
+  state._selectedOption = undefined;
+
+  if (q.type === 'theory') {
+    optWrap.style.display  = 'flex';
+    calcWrap.style.display = 'none';
+    optWrap.innerHTML = '';
+    q.options.forEach((opt, i) => {
+      const div = document.createElement('div');
+      div.className = 'option';
+      div.textContent = opt;
+      div.addEventListener('click', () => selectOption(i));
+      optWrap.appendChild(div);
+    });
+  } else {
+    optWrap.style.display  = 'none';
+    calcWrap.style.display = 'block';
+    calcInput.value = '';
+    // убираем старый listener перед добавлением нового
+    calcInput.replaceWith(calcInput.cloneNode(true));
+    const freshInput = document.getElementById('calc-input');
+    freshInput.addEventListener('input', onCalcInput);
+    setTimeout(() => freshInput.focus({ preventScroll: true }), 50);
+  }
+
+  startTimer();
+}
+
+function selectOption(idx) {
+  document.querySelectorAll('.option').forEach((o, i) => o.classList.toggle('selected', i === idx));
+  state._selectedOption = idx;
+  const btnNext = document.getElementById('btn-next');
+  btnNext.disabled = false;
+  btnNext.classList.add('lit');
+}
+
+function onCalcInput() {
+  const val     = document.getElementById('calc-input').value.trim();
+  const btnNext = document.getElementById('btn-next');
+  const ok      = val !== '' && /^-?\d+$/.test(val);
+  btnNext.disabled = !ok;
+  btnNext.classList.toggle('lit', ok);
+}
+
+// ── ТАЙМЕР ────────────────────────────────────────────────────────────────────
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timeLeft = QUESTION_TIME;
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      autoAdvance();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById('timer');
+  const m  = Math.floor(state.timeLeft / 60);
+  const s  = state.timeLeft % 60;
+  el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+  el.classList.toggle('warn', state.timeLeft <= 15);
+}
+
+function autoAdvance() {
+  recordAnswer(true);
+  advance();
+}
+
+// ── НАВИГАЦИЯ ─────────────────────────────────────────────────────────────────
+function nextQuestion() {
+  clearInterval(state.timerInterval);
+  recordAnswer(false);
+  advance();
+}
+
+function recordAnswer(auto) {
+  const q = state.questions[state.current];
+  if (q.type === 'theory') {
+    const sel = (auto || state._selectedOption === undefined) ? -1 : state._selectedOption;
+    state.answers.push({ type: 'theory', selected: sel, correct: q.correct, ok: sel === q.correct });
+    state._selectedOption = undefined;
+  } else {
+    const raw = document.getElementById('calc-input').value.trim();
+    const val = raw === '' ? null : parseInt(raw, 10);
+    state.answers.push({ type: 'calc', given: val, correct: q.correct, ok: val !== null && val === q.correct });
+  }
+}
+
+function advance() {
+  state.current++;
+  if (state.current >= state.questions.length) {
+    finishTest();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ── ЗАВЕРШЕНИЕ ────────────────────────────────────────────────────────────────
+function finishTest() {
+  if (state.finished) return;
+  state.finished = true;
+  clearInterval(state.timerInterval);
+  teardownAnticheat();
+  state.score = state.answers.filter(a => a.ok).length;
+  showScreen('screen-result');
+  renderResults();
+  sendResults();
+}
+
+function renderResults() {
+  const total = state.questions.length;
+  const score = state.score;
+
+  document.getElementById('res-score').textContent      = `${score} / ${total}`;
+  document.getElementById('res-score-label').textContent = getGrade(score, total);
+
+  const rows = [
+    ['Фамилия и Имя', state.name],
+    ['Класс',         state.klass],
+    ['Вариант',       `Вариант ${state.variant}`],
+    ['Баллы',         `${score} из ${total}`],
+    ['Попытка',       state.attempt]
+  ];
+
+  const container = document.getElementById('res-rows');
+  container.innerHTML = '';
+  rows.forEach(([label, val]) => {
+    const row = document.createElement('div');
+    row.className = 'result-row';
+    row.innerHTML = `<span>${label}</span><span class="val">${val}</span>`;
+    container.appendChild(row);
+  });
+}
+
+function getGrade(score, total) {
+  const pct = score / total;
+  if (pct >= 0.9) return 'Отлично — 5';
+  if (pct >= 0.7) return 'Хорошо — 4';
+  if (pct >= 0.5) return 'Удовлетворительно — 3';
+  return 'Неудовлетворительно — 2';
+}
+
+// ── ОТПРАВКА ──────────────────────────────────────────────────────────────────
+function sendResults() {
+  const msgEl = document.getElementById('sending-msg');
+  const payload = new URLSearchParams({
+    name:    state.name,
+    klass:   state.klass,
+    variant: state.variant,
+    score:   state.score,
+    total:   state.questions.length,
+    attempt: state.attempt,
+    date:    new Date().toLocaleString('ru-RU')
+  });
+
+  fetch(`${GOOGLE_SCRIPT_URL}?${payload.toString()}`, { method: 'GET', mode: 'no-cors' })
+    .then(() => {
+      msgEl.textContent = '✓ Результаты отправлены';
+      msgEl.className = 'sending-msg ok';
+    })
+    .catch(() => {
+      msgEl.textContent = '✗ Ошибка отправки. Сообщите учителю вручную.';
+      msgEl.className = 'sending-msg err';
+    });
+}
+
+// ── УТИЛИТЫ ───────────────────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
